@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 SPEC = importlib.util.spec_from_file_location(
     "project_events",
-    Path(__file__).resolve().parents[1] / "scripts/sync_github_project.py",
+    Path(__file__).resolve().parents[2] / "scripts/sync_github_project.py",
 )
 sync = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(sync)

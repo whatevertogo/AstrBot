@@ -54,6 +54,13 @@ ruff check .
 
 如果您使用 VSCode，可以安装 `Ruff` 插件。
 
+##### 测试规范
+
+- **优先追加到已有模块测试**：修复 bug 或小改动请直接向对应模块的测试文件补充用例，避免“一个 PR 新建一个单用例文件”。
+- **新测试目录约定**：新增测试文件请按领域放入 `tests/` 下对应子目录（`agent/`、`core/`、`dashboard/`、`pipeline/`、`platforms/`、`providers/`），不再继续往 `tests/` 根目录或 `tests/unit/` 分散堆放；独立安装脚本和仓库运维脚本测试统一放在 `tests/ops/`（由对应独立 workflow 运行）。
+- **测行为而非内部实现**：尽量避免用 `Cls.__new__(Cls)` 绕过构造函数拼接私有属性，或编写依赖文档/源码字符串匹配的脆性测试；定位仓库根目录请优先使用 `request.config.rootpath` 或 `tests/conftest.py` 的 `PROJECT_ROOT`，避免硬编码 `parents[N]`。
+- **PR 增量选测**：PR CI 会通过 `scripts/select_tests.py` 仅运行受影响的测试（涉及公共基础设施或高扇出核心模块会自动回退全量）；如需手动强制跑三端全量，可在 PR 标题包含 `[full-test]` 或添加 `run-full-tests` 标签后推送或重新运行 `Tests` workflow。
+
 ##### PR 功能完整性验证（推荐）
 
 如果您希望在本地做一套接近 CI 的完整验证，可使用：
@@ -130,6 +137,13 @@ We use Ruff as our code formatter and static analysis tool. Before submitting yo
 ruff format .
 ruff check .
 ```
+
+##### Testing Guidelines
+
+- **Append to existing module tests first**: For bug fixes and incremental changes, add test cases to the existing module test file instead of creating a new single-test file per PR.
+- **Directory layout for new tests**: Place new test files in flat domain folders under `tests/` (`agent/`, `core/`, `dashboard/`, `pipeline/`, `platforms/`, `providers/`) rather than adding to the `tests/` root vs `tests/unit/` split. Keep standalone installer and repository automation tests in `tests/ops/` (executed by their dedicated workflows).
+- **Test behavior, not private internals**: Avoid bypassing constructors with `Cls.__new__(Cls)` to mutate private attributes or asserting raw doc/source text. Prefer `request.config.rootpath` (or `PROJECT_ROOT` from `tests/conftest.py`) over hardcoded `parents[N]` path lookups.
+- **Selective PR CI**: Pull requests run impacted tests chosen by `scripts/select_tests.py` (automatically failing open to the full suite for shared/core changes). To force a full 3-OS run, include `[full-test]` in the PR title or add the `run-full-tests` label and push or re-run the `Tests` workflow.
 
 ##### PR completeness checks (recommended)
 

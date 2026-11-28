@@ -4,7 +4,7 @@ param()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$scriptPath = (Resolve-Path (Join-Path $PSScriptRoot '..\docs\public\install.ps1')).Path
+$scriptPath = (Resolve-Path (Join-Path $PSScriptRoot '..\..\docs\public\install.ps1')).Path
 $scriptBytes = [System.IO.File]::ReadAllBytes($scriptPath)
 
 if ($scriptBytes.Length -ge 3 -and

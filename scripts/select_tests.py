@@ -35,6 +35,7 @@ _IGNORED_TOP_LEVEL_GLOBS = (
 _IGNORED_PREFIXES = (
     "changelogs/",
     "dashboard/",
+    "tests/ops/",
     ".github/ISSUE_TEMPLATE/",
     ".github/PULL_REQUEST_TEMPLATE",
 )
@@ -42,10 +43,6 @@ _IGNORED_PREFIXES = (
 _IGNORED_EXACT = {
     ".github/FUNDING.yml",
     ".github/PROJECT_SYNC.md",
-    "tests/test_install_script.py",
-    "tests/install_script.Tests.ps1",
-    "tests/test_sync_github_project.py",
-    "tests/test_project_events.py",
 }
 
 _CROSS_LAYER_TEST_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -235,13 +232,16 @@ def select_tests(
         Path(f).as_posix().removeprefix("./") for f in changed_files if f.strip()
     ]
 
+    ignored_prefixes = tuple(
+        f"{p.rstrip('/')}/" for p in ignored_tests if p.rstrip("/")
+    )
     all_py: list[str] = []
     for base_dir in ("astrbot", "tests"):
         root_dir = repo_root / base_dir
         if root_dir.is_dir():
             for p in sorted(root_dir.rglob("*.py")):
                 rel = p.relative_to(repo_root).as_posix()
-                if rel not in ignored_tests:
+                if rel not in ignored_tests and not rel.startswith(ignored_prefixes):
                     all_py.append(rel)
 
     all_test_files = {

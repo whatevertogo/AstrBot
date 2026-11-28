@@ -11,7 +11,7 @@ import urllib.error
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts/sync_github_project.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts/sync_github_project.py"
 
 
 class SyncProjectTests(unittest.TestCase):

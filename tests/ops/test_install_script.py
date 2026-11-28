@@ -17,7 +17,7 @@ try:
 except ImportError:
     pty = None
 
-SCRIPT = Path(__file__).resolve().parents[1] / "docs/public/install.sh"
+SCRIPT = Path(__file__).resolve().parents[2] / "docs/public/install.sh"
 CHINA_INDEX = "https://mirrors.cernet.edu.cn/pypi/web/simple/"
 OFFICIAL_INDEX = "https://pypi.org/simple/"
 PYTHON_MIRROR = (

@@ -145,7 +145,7 @@ def _make_sample_repo(tmp_path: Path) -> Path:
     )
     _write(
         tmp_path,
-        "tests/test_install_script.py",
+        "tests/ops/test_install_script.py",
         "def test_install(): pass\n",
     )
     return tmp_path
@@ -160,10 +160,10 @@ def test_ignored_only_changes_skip_tests(tmp_path: Path) -> None:
             "dashboard/src/App.vue",
             "docs/zh/guide/intro.md",
             "changelogs/v4.30.md",
-            "tests/test_install_script.py",
+            "tests/ops/test_install_script.py",
             ".github/workflows/dashboard_ci.yml",
         ],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["run_tests"] is False
@@ -178,7 +178,7 @@ def test_selective_source_skips_lazy_dispatcher_and_type_checking(
     result = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/provider/sources/alpha.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["run_tests"] is True
@@ -191,7 +191,7 @@ def test_string_patch_reference_in_test_is_detected(tmp_path: Path) -> None:
     result = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/provider/sources/beta.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["mode"] == "selective"
@@ -203,7 +203,7 @@ def test_package_init_change_impacts_submodules(tmp_path: Path) -> None:
     result = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/provider/sources/__init__.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["mode"] == "selective"
@@ -219,7 +219,7 @@ def test_high_fanout_falls_back_to_full_suite(tmp_path: Path) -> None:
     result = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/shared.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
         max_ratio=0.5,
     )
@@ -233,7 +233,7 @@ def test_uncovered_source_module_fails_open_to_full_suite(tmp_path: Path) -> Non
     result = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/provider/sources/orphan.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["mode"] == "full"
@@ -259,7 +259,7 @@ def test_shared_fixtures_deleted_source_and_special_docs_fail_open(
         result = select_tests_mod.select_tests(
             repo,
             changed,
-            ignored_tests={"tests/test_install_script.py"},
+            ignored_tests={"tests/ops"},
             always_include=["tests/test_smoke.py"],
         )
         assert result["run_tests"] is True, changed
@@ -274,7 +274,7 @@ def test_unmapped_source_alongside_mapped_source_fails_open(tmp_path: Path) -> N
             "astrbot/core/provider/sources/alpha.py",
             "astrbot/core/provider/sources/orphan.py",
         ],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["mode"] == "full"
@@ -286,7 +286,7 @@ def test_source_imported_by_root_or_nested_conftest_is_handled(tmp_path: Path) -
     root_res = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/conftest_dep.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert root_res["mode"] == "full"
@@ -294,7 +294,7 @@ def test_source_imported_by_root_or_nested_conftest_is_handled(tmp_path: Path) -
     nested_res = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/subagent_dep.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert nested_res["mode"] == "selective"
@@ -311,7 +311,7 @@ def test_class_body_match_import_and_suffix_test_file_are_selected(
     result = select_tests_mod.select_tests(
         repo,
         ["astrbot/core/class_dep.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["mode"] == "selective"
@@ -328,7 +328,7 @@ def test_test_only_change_selects_only_changed_test_and_baseline(
     result = select_tests_mod.select_tests(
         repo,
         ["tests/test_alpha.py"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert result["mode"] == "selective"
@@ -346,7 +346,7 @@ def test_cross_layer_docs_and_locales_select_exact_consumer_tests(
     res_scope = select_tests_mod.select_tests(
         repo,
         ["docs/zh/dev/openapi-scopes.md"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert res_scope["mode"] == "selective"
@@ -358,7 +358,7 @@ def test_cross_layer_docs_and_locales_select_exact_consumer_tests(
     res_locale = select_tests_mod.select_tests(
         repo,
         ["dashboard/src/i18n/locales/ja-JP/features/config-metadata.json"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert res_locale["mode"] == "selective"
@@ -370,7 +370,7 @@ def test_cross_layer_docs_and_locales_select_exact_consumer_tests(
     res_openapi = select_tests_mod.select_tests(
         repo,
         ["docs/public/openapi.json"],
-        ignored_tests={"tests/test_install_script.py"},
+        ignored_tests={"tests/ops"},
         always_include=["tests/test_smoke.py"],
     )
     assert res_openapi["mode"] == "selective"
@@ -395,7 +395,7 @@ def test_cli_writes_github_output_and_summary(tmp_path: Path) -> None:
             "--changed-files-nul",
             str(nul_file),
             "--ignore",
-            "tests/test_install_script.py",
+            "tests/ops",
             "--always-include",
             "tests/test_smoke.py",
             "--github-output",

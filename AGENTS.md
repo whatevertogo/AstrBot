@@ -96,6 +96,13 @@ def calculate_metrics(user_id: int, force_refresh: bool = False) -> dict:
     # Inline implementation here...
 ```
 
+### Testing
+
+1. **Append to existing module tests first**: Do not create a new single-test file for every bug fix or small PR. Add regression cases to the existing test file for that module; only create a new test file when introducing a distinct new module.
+2. **Directory placement for new tests**: Avoid adding new files to the `tests/` root or `tests/unit/` split. Place new test files in flat domain folders under `tests/` (`agent/`, `core/`, `dashboard/`, `pipeline/`, `platforms/`, `providers/`). Put standalone installer / repository automation tests in `tests/ops/` (covered by their own dedicated workflows rather than the main pytest suite).
+3. **Test observable behavior, not internal plumbing**: Avoid bypassing `__init__` with `Cls.__new__(Cls)` to poke private `._*` fields, and avoid writing Python tests that grep Markdown docs or frontend source text. Prefer testing public APIs or extracting pure helper functions when a class is hard to instantiate.
+4. **Avoid hardcoded `parents[N]`**: Use pytest's `request.config.rootpath` (or `tests/conftest.py`'s `PROJECT_ROOT`) to locate repository files so moving tests across directories does not break paths.
+5. **Selective PR CI**: Pull requests run impacted tests selected by `scripts/select_tests.py` (with automatic fail-open to the full suite for shared/core changes). To force the full 3-OS suite, add the `run-full-tests` label or include `[full-test]` in the PR title and push or re-run the `Tests` workflow.
 
 ## PR instructions
 

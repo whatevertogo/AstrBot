@@ -5,15 +5,15 @@ on:
     paths:
       - '.github/workflows/project-sync*.yml'
       - 'scripts/sync_github_project.py'
-      - 'tests/test_sync_github_project.py'
-      - 'tests/test_project_events.py'
+      - 'tests/ops/test_sync_github_project.py'
+      - 'tests/ops/test_project_events.py'
   push:
     branches: [master]
     paths:
       - '.github/workflows/project-sync*.yml'
       - 'scripts/sync_github_project.py'
-      - 'tests/test_sync_github_project.py'
-      - 'tests/test_project_events.py'
+      - 'tests/ops/test_sync_github_project.py'
+      - 'tests/ops/test_project_events.py'
   workflow_dispatch:
 
 concurrency:
@@ -34,5 +34,5 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - name: Run network-free regression tests
         run: |
-          uv run --no-project python -I tests/test_sync_github_project.py -v
-          uv run --no-project python -I tests/test_project_events.py -v
+          uv run --no-project python -I tests/ops/test_sync_github_project.py -v
+          uv run --no-project python -I tests/ops/test_project_events.py -v
